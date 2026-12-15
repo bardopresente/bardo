@@ -423,7 +423,7 @@ function baseDemo(){
     const d=m.map(r=>({...r}));if(t==='noticias')d.sort((a,b)=>b.publicar_en.localeCompare(a.publicar_en));
     return Promise.resolve({data:uno?d[0]||null:d,error:null}).then(ok,no)}};
   return q};
- return{from,rpc:async()=>({error:null}),
+ return{from,rpc:async()=>({error:null}),functions:{invoke:async()=>({data:{},error:null})},
   storage:{from:()=>({getPublicUrl:p=>({data:{publicUrl:files[p]||''}}),upload:async(p,b)=>(files[p]=URL.createObjectURL(b),{error:null}),remove:async()=>({error:null})})},
   auth:{updateUser:async()=>({error:null}),getSession:async()=>({data:{session:{user:{id:'demo',email:ADMIN_EMAIL}}}}),signOut:async()=>({})}};
 }
@@ -433,15 +433,15 @@ const html=document.documentElement;html.style.visibility='hidden';
 if(!db){fuera();return}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-let NOT=[],perfil=null,mis=new Map(),abierto=null,fallo=false,cola=Promise.resolve(),tAviso,EXT=false,PGOK=false,fullTxt='',hablando=false,tokA=0,dTxt='',xTxt='',expD=false,expX=false,pestB='todo',tRec,tCer;
+let NOT=[],perfil=null,mis=new Map(),abierto=null,fallo=false,cola=Promise.resolve(),tAviso,EXT=false,PGOK=false,AUDIOOK=false,aud=null,txtOrig='',fullTxt='',hablando=false,tokA=0,dTxt='',xTxt='',expD=false,expX=false,pestB='todo',tRec,tCer;
 const CATS=['Absurdo','Antología','Caso real','Enfermedad','Extraterrestre','Hotos','Inusual','Leyendas','Milagros','Misterio','Monstruos','Terror','Thriller'];
 const avisar=t=>{const a=$('aviso');a.textContent=t;a.style.animation='none';void a.offsetWidth;a.style.animation='';clearTimeout(tAviso);tAviso=setTimeout(()=>$('aviso').textContent='',3500)};
 
-const COLS=['id,titular,descripcion,imagen_path,publicar_en,secciones,orden,categoria,likes,dislikes,pg','id,titular,descripcion,imagen_path,publicar_en,secciones,orden,narrador,categoria,likes,dislikes','id,titular,descripcion,imagen_path,publicar_en,secciones,orden','id,titular,descripcion,imagen_path,publicar_en,secciones'];
-async function pedir(q){let r;for(let i=0;i<COLS.length;i++){r=await q(COLS[i]);if(!r.error){EXT=i<=1;PGOK=i===0;return r}}throw r.error}
+const COLS=['id,titular,descripcion,imagen_path,publicar_en,secciones,orden,categoria,likes,dislikes,pg,audio_path','id,titular,descripcion,imagen_path,publicar_en,secciones,orden,categoria,likes,dislikes,pg','id,titular,descripcion,imagen_path,publicar_en,secciones,orden,narrador,categoria,likes,dislikes','id,titular,descripcion,imagen_path,publicar_en,secciones,orden','id,titular,descripcion,imagen_path,publicar_en,secciones'];
+async function pedir(q){let r;for(let i=0;i<COLS.length;i++){r=await q(COLS[i]);if(!r.error){EXT=i<=2;PGOK=i<=1;AUDIOOK=i===0;return r}}throw r.error}
 async function cargarNoticias(){
  const r=await pedir(c=>db.from('noticias').select(c).lte('publicar_en',new Date().toISOString()).order('publicar_en',{ascending:false}).limit(500));
- NOT=r.data.map(x=>({id:String(x.id),t:x.titular,d:x.descripcion||'',sec:x.secciones||[],ord:x.orden||{},f:new Date(x.publicar_en),path:x.imagen_path,pg:x.pg||'',cat:x.categoria||'',likes:x.likes||0,dis:x.dislikes||0,
+ NOT=r.data.map(x=>({id:String(x.id),t:x.titular,d:x.descripcion||'',sec:x.secciones||[],ord:x.orden||{},f:new Date(x.publicar_en),path:x.imagen_path,pg:x.pg||'',audio:x.audio_path||'',cat:x.categoria||'',likes:x.likes||0,dis:x.dislikes||0,
   img:x.imagen_path?db.storage.from('noticias').getPublicUrl(x.imagen_path).data.publicUrl:''}));
 }
 // Usa el perfil activo en prime.html; si no hay, el primero sin PIN
@@ -565,7 +565,7 @@ function recortar(e,t,exp){
  while(lo<hi){const m=(lo+hi+1)>>1;e.innerHTML=esc(t.slice(0,m).trimEnd())+'… <span class="vm">Ver más</span>';if(e.scrollHeight<=max)lo=m;else hi=m-1}
  e.innerHTML=esc(t.slice(0,lo).trimEnd())+'… <span class="vm">Ver más</span>';
 }
-function ajustarD(){recortar($('dD'),dTxt,expD);recortar($('dTx'),xTxt,expX)}
+function ajustarD(){recortar($('dTx'),xTxt,expX)}
 function pintarReac(){
  const n=NOT.find(x=>x.id===abierto);if(!n)return;const t=mis.get(abierto);
  bump($('nD'),K(n.dis));bump($('nL'),K(n.likes));
@@ -591,12 +591,12 @@ function recom(){
 }
 function abrir(id){
  const n=NOT.find(x=>x.id===String(id));if(!n)return;
- parar();abierto=n.id;expD=expX=false;xTxt='';fullTxt='';dTxt=n.d;
+ parar();abierto=n.id;expD=expX=false;xTxt='';fullTxt='';
  $('dImg').src=n.img;$('dT').textContent=n.t;{const g=PGS.find(x=>x[0]===n.pg);$('pgl').hidden=!g;$('dPg').textContent=g?g[0]:'';$('dPgT').textContent=g?g[1]+'.':''}
  $('mC').textContent=[n.cat,n.f.getFullYear()].filter(Boolean).join('\u00a0 •\u00a0 ');
  $('bCom').dataset.id=$('bLst').dataset.id=n.id;
  clearTimeout(tCer);$('detalle').classList.remove('sale');reanimar($('dImg'));reanimar($('detalle').querySelector('.dc'));pintarReac();$('detalle').hidden=false;$('detalle').scrollTop=0;ajustarD();recom();$('rec').scrollLeft=0;$('dTx').textContent='';
- db.from('noticias').select('texto').eq('id',n.id).maybeSingle().then(r=>{if(r.data&&abierto===n.id){const t=(r.data.texto||'').trim();fullTxt=t;xTxt=t===n.d.trim()?'':t;recortar($('dTx'),xTxt,expX)}});
+ db.from('noticias').select('texto').eq('id',n.id).maybeSingle().then(r=>{if(r.data&&abierto===n.id){const t=(r.data.texto||'').trim();fullTxt=t;xTxt=t;recortar($('dTx'),xTxt,expX)}});
  let h=false;try{h=history.state&&history.state.d}catch(e){}
  if(!h)try{history.pushState({d:1},'')}catch(e){}
  clearInterval(tRec);tRec=setInterval(()=>{if($("rec").scrollLeft<20)recom()},30000);
@@ -629,17 +629,24 @@ function acc(h){
 I.audio='M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14';I.stop='M7 7h10v10H7z';
 const PGS=[['PG-0','Todo público'],['PG-7','Mayores de 7 años'],['PG-13','Mayores de 13 años'],['PG-16','Mayores de 16 años'],['PG-18','Público adulto']];
 function parar(){
- tokA++;hablando=false;try{speechSynthesis.cancel()}catch(e){}
+ tokA++;hablando=false;if(aud){aud.onended=aud.onerror=null;aud.pause();aud=null}try{speechSynthesis.cancel()}catch(e){}
  const b=$('audio');if(b){b.classList.remove('on');b.setAttribute('aria-label','Escuchar relato');b.innerHTML=sv(I.audio)}
 }
 const trozos=s=>(s.replace(/\s+/g,' ').match(/[^.!?…]+[.!?…]*\s*/g)||[]).flatMap(x=>x.length>220?(x.match(/.{1,200}(\s|$)/g)||[x]):[x]).map(x=>x.trim()).filter(Boolean);
 function hablar(){
- if(!('speechSynthesis' in window))return avisar('Tu dispositivo no admite audio.');
  if(hablando)return parar();
  const n=NOT.find(x=>x.id===abierto);if(!n)return;
- const q=trozos(n.t+'. '+(fullTxt||n.d||''));if(!q.length)return;
+ if(!n.audio)return hablarVoz(n);
+ const mi=++tokA;hablando=true;const b=$('audio');b.classList.add('on');b.setAttribute('aria-label','Detener audio');b.innerHTML=sv(I.stop);
+ const mal=()=>{if(mi===tokA){parar();hablarVoz(n)}};
+ aud=new Audio(db.storage.from('audios').getPublicUrl(n.audio).data.publicUrl);aud.onended=()=>{if(mi===tokA)parar()};aud.onerror=mal;aud.play().catch(mal);
+}
+// Respaldo: voz del dispositivo (relatos sin mp3 todavía)
+function hablarVoz(n){
+ if(!('speechSynthesis' in window))return avisar('Tu dispositivo no admite audio.');
+ const q=trozos(n.t+'. '+fullTxt);if(!q.length)return;
  try{speechSynthesis.cancel()}catch(e){}
- const mi=++tokA,v=(speechSynthesis.getVoices()||[]).find(x=>/^es/i.test(x.lang));
+ const mi=++tokA,vs=(speechSynthesis.getVoices()||[]).filter(x=>/^es/i.test(x.lang)),v=vs.find(x=>/natural|neural|premium|enhanced|mejorada|online/i.test(x.name))||vs.find(x=>/google/i.test(x.name))||vs[0];
  hablando=true;const b=$('audio');b.classList.add('on');b.setAttribute('aria-label','Detener audio');b.innerHTML=sv(I.stop);
  q.forEach((t,i)=>{
   const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'es-ES';if(v)u.voice=v;u.rate=.95;
@@ -653,7 +660,7 @@ $('detalle').setAttribute('aria-label','Premisa');
 $('detalle').innerHTML=`<img id="dImg" alt=""><button id="volver" aria-label="Volver">${sv(I.izq)}</button><button id="audio" aria-label="Escuchar relato">${sv(I.audio)}</button>
 <div class="dc"><h1 id="dT"></h1>
 <div class="mt"><span class="r1">${sv(I.down)}<b id="nD">0</b></span><span class="r2">${sv(I.up)}<b id="nL">0</b></span><span id="mC"></span></div>
-<p id="dD"></p><p id="dTx"></p><p class="pg" id="pgl"><span>Clasificación</span><b id="dPg"></b><small id="dPgT"></small></p>
+<p id="dTx"></p><p class="pg" id="pgl"><span>Clasificación</span><b id="dPg"></b><small id="dPgT"></small></p>
 <button class="bcom" id="bCom" data-h="com">${sv(I.chat)}Comentarios</button>
 <div class="acc"><button id="bLst" data-h="lst">${sv(I.mas)}Agregar a lista</button><button id="bLike" data-h="rx" data-t="like" aria-label="Me gusta">${sv(I.up)}</button><button id="bDis" data-h="rx" data-t="dislike" aria-label="No me gusta">${sv(I.down)}</button></div>
 <div class="tabs rt"><button aria-current="true">Recomendamos</button></div></div><div class="rec" id="rec"></div>`;
@@ -674,7 +681,7 @@ addEventListener('keydown',e=>{
 });
 document.addEventListener('click',e=>{
  const h=e.target.closest('[data-h]');if(h){acc(h);return}
- const vm=e.target.closest('.vm');if(vm){if(vm.closest('#dTx'))expX=!expX;else expD=!expD;ajustarD();return}
+ const vm=e.target.closest('.vm');if(vm){expX=!expX;ajustarD();return}
   const m=e.target.closest('[data-m]');if(m){const id=idDe(m);id?opc(id):avisar('Este relato todavía no está disponible.');return}
  const c=e.target.closest('[data-nid]');if(c){if(c.closest('#hoja'))cerrarH();abrir(c.dataset.nid);return}
  const v=e.target.closest('.slide');
@@ -763,8 +770,8 @@ const rec=img=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(
   c.toBlob(b=>b?ok(b):no(new Error('No se pudo procesar la imagen')),'image/jpeg',.85)};
  im.onerror=()=>no(new Error('La imagen no es válida'));im.src=u});
 async function formulario(n){
- ed=n||null;let texto='';
- if(n){const r=await db.from('noticias').select('texto').eq('id',n.id).maybeSingle();if(r.error||!r.data){avisar('No se pudo abrir el relato.');return}texto=r.data.texto||''}
+ ed=n||null;let texto='';txtOrig='';
+ if(n){const r=await db.from('noticias').select('texto').eq('id',n.id).maybeSingle();if(r.error||!r.data){avisar('No se pudo abrir el relato.');return}texto=r.data.texto||'';txtOrig=texto}
  const prog=n&&n.f>new Date();
  panel(`<h1>${n?'Editar relato':'Nuevo relato'}</h1><form id="admF" novalidate>
  <label>Imagen (se recorta a 16:9)<input type="file" id="aImg" accept="image/*"></label>
@@ -799,17 +806,25 @@ async function publicar(e){
   if(!ed)row.descripcion='';
   if(EXT)row.categoria=$('aC').value||null;
   if(PGOK)row.pg=$('aPg').value
-  const r=ed?await db.from('noticias').update(row).eq('id',ed.id):await db.from('noticias').insert({...row,autor:UID});
+  const r=ed?await db.from('noticias').update(row).eq('id',ed.id):await db.from('noticias').insert({...row,autor:UID}).select('id');
   if(r.error)throw r.error;
+  let av=f?'Relato programado.':'Relato guardado.';
+  const rid=ed?ed.id:(r.data&&r.data[0]&&r.data[0].id);
+  if(!DEMO&&rid&&(!ed||!ed.audio||ed.t!==t||txtOrig!==x)){
+   if(!AUDIOOK)av+=' Para activar el audio, ejecuta bardo-audio.sql en Supabase.';
+   else{avisar('Generando audio…');
+    try{const g=await db.functions.invoke('bardo-audio',{body:{id:rid}});if(g.error)throw g.error;if(g.data&&g.data.error)throw new Error(g.data.error)}
+    catch(e){av+=' No se pudo generar el audio: '+(e.message||e)}}
+  }
   if(file&&ed&&ed.path)db.storage.from('noticias').remove([ed.path]);
-  await refrescar();avisar(f?'Relato programado.':'Relato guardado.');lista();
+  await refrescar();avisar(av);lista();
  }catch(err){$('aOk').disabled=false;avisar('No se pudo guardar: '+(err.message||err))}
 }
 async function lista(){
  borrar=null;panel('<h1>Administrar relatos</h1><p>Cargando…</p>');
  let r;try{r=await pedir(c=>db.from('noticias').select(c).order('publicar_en',{ascending:false}).limit(200))}catch(e){r={error:e}}
  if(r.error)return panel('<h1>Administrar relatos</h1><p>No se pudieron cargar.</p>');
- LISTA=r.data.map(x=>({id:x.id,t:x.titular,d:x.descripcion||'',sec:x.secciones||[],ord:x.orden||{},f:new Date(x.publicar_en),path:x.imagen_path,pg:x.pg||'',cat:x.categoria||''}));
+ LISTA=r.data.map(x=>({id:x.id,t:x.titular,d:x.descripcion||'',sec:x.secciones||[],ord:x.orden||{},f:new Date(x.publicar_en),path:x.imagen_path,pg:x.pg||'',audio:x.audio_path||'',cat:x.categoria||''}));
  pintarLista();
 }
 const enSeccion=k=>LISTA.filter(n=>n.sec.includes(k)).sort((a,b)=>(a.ord[k]??-1)-(b.ord[k]??-1)||b.f-a.f);
