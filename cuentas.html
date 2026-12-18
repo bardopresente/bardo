@@ -95,17 +95,19 @@ cookies:['Cookies','Usamos el almacenamiento de tu navegador para mantener tu se
 document.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>{const d=$i('doc'),[t,x]=DOCS[b.dataset.doc];d.querySelector('h2').textContent=t;d.querySelector('p').textContent=x;d.showModal()});
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="bardo-config.js"></script>
+<script src="prime-config.js"></script>
 <script>
 (()=>{
 const DESTINO='prime.html'; // página a la que se entra tras iniciar sesión
 const $=id=>document.getElementById(id);
-let db=null;
+let db=null,motivo='';
 try{
+  if(typeof supabase==='undefined')throw new Error('lib');
+  if(!window.CUBE_SUPABASE_URL||!window.CUBE_SUPABASE_ANON_KEY)throw new Error('cfg');
   db=supabase.createClient(window.CUBE_SUPABASE_URL,window.CUBE_SUPABASE_ANON_KEY);
   db.auth.getSession().then(r=>{if(DESTINO&&r.data.session)location.replace(DESTINO)}).catch(()=>{});
   db.auth.onAuthStateChange((ev,ses)=>{if(DESTINO&&ses&&ev==='SIGNED_IN')location.replace(DESTINO)});
-}catch(e){console.warn('Falta configurar Supabase (bardo-config.js).')}
+}catch(e){motivo=e.message==='lib'?'No cargó la librería de Supabase. Revisa tu conexión e inténtalo otra vez.':e.message==='cfg'?'No se encontró prime-config.js (o está incompleto). Debe estar junto a cuentas.html y definir CUBE_SUPABASE_URL y CUBE_SUPABASE_ANON_KEY.':'Supabase no pudo iniciar: '+e.message;console.warn(motivo)}
 function traducir(m=''){
   if(/invalid login/i.test(m))return 'Correo o contraseña incorrectos.';
   if(/already registered|already been/i.test(m))return 'Ese correo ya tiene una cuenta.';
@@ -126,7 +128,7 @@ for(const registro of [true,false]){
     if(!password)return say('Escribe tu contraseña.');
     if(registro&&password.length<6)return say('La contraseña debe tener al menos 6 caracteres.');
     if(registro&&password!==$('rPw2').value)return say('Las contraseñas no coinciden.');
-    if(!db)return say('Falta configurar Supabase.');
+    if(!db)return say(motivo||'Falta configurar Supabase.');
     go.disabled=true;say('');
     try{
       let ses=null;

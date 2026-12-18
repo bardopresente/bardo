@@ -479,7 +479,7 @@ Promise.race([todo,limite(6000)]).then(()=>setTimeout(()=>{
 // ===== Supabase: acceso, relatos y "Mis cosas" (misma base que prime.html) =====
 (async function(){
 const cargarJS=src=>new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=s.onerror=r;document.head.append(s);setTimeout(r,5000)});
-await cargarJS('bardo-config.js');
+await cargarJS('prime-config.js');
 if(window.CUBE_SUPABASE_URL)await cargarJS('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js');
 const ADMIN_EMAIL='primeadictos@gmail.com';
 let db=null;try{db=supabase.createClient(window.CUBE_SUPABASE_URL,window.CUBE_SUPABASE_ANON_KEY)}catch(e){}
@@ -924,7 +924,7 @@ async function formulario(n){
  panel(`<h1>${n?'Editar relato':'Nuevo relato'}</h1><form id="admF" novalidate>
  <label>Imagen (se recorta a 16:9)<input type="file" id="aImg" accept="image/*"></label>
  <label>Titular<input id="aT" maxlength="160" value="${esc(n?n.t:'')}"></label>
- ${EXT?'':'<p>Para guardar la categoría, ejecuta primero bardo-reacciones.sql en Supabase.</p>'}
+ ${EXT?'':'<p>Para guardar la categoría, ejecuta primero prime-reacciones.sql en Supabase.</p>'}
  <label>Categoría<select id="aC"><option value="">Sin categoría</option>${CATS.map(c=>`<option${n&&n.cat===c?' selected':''}>${c}</option>`).join('')}</select></label>
  <label>Texto del relato<textarea id="aX" rows="8">${esc(texto)}</textarea></label>
  ${PGOK?'':'<p>Para guardar la clasificación PG, ejecuta en Supabase: alter table noticias add column pg text;</p>'}
@@ -958,9 +958,9 @@ async function publicar(e){
   let av=f?'Relato programado.':'Relato guardado.';
   const rid=ed?ed.id:(r.data&&r.data[0]&&r.data[0].id);
   if(rid&&(!ed||!ed.audio||ed.t!==t||txtOrig!==x)){
-   if(!AUDIOOK)av+=' Para activar el audio, ejecuta bardo-audio.sql en Supabase.';
+   if(!AUDIOOK)av+=' Para activar el audio, ejecuta prime-audio.sql en Supabase.';
    else{avisar('Generando audio…');
-    try{const g=await db.functions.invoke('bardo-audio',{body:{id:rid}});if(g.error)throw g.error;if(g.data&&g.data.error)throw new Error(g.data.error)}
+    try{const g=await db.functions.invoke('prime-audio',{body:{id:rid}});if(g.error)throw g.error;if(g.data&&g.data.error)throw new Error(g.data.error)}
     catch(e){av+=' No se pudo generar el audio: '+(e.message||e)}}
   }
   if(file&&ed&&ed.path)db.storage.from('noticias').remove([ed.path]);
