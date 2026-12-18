@@ -77,10 +77,10 @@ input{height:46px}
 <div class="texto">
 <h1>Haz espacio<br>para Prime,<br>Tu lado chilling.</h1>
 <p>Inhala, exhala y entra</p>
-<div class="acciones"><button class="blanco" type="button" data-ir="fReg">Registrarse</button><a class="enlace" href="prime.html?demo" aria-label="Echa un vistazo" title="Echa un vistazo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></a></div>
+<div class="acciones"><button class="blanco" type="button" data-ir="fReg">Registrarse</button><a class="enlace" href="prime.html" aria-label="Echa un vistazo" title="Echa un vistazo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></a></div>
 </div>
 </div>
-<form id="fReg" novalidate hidden><h2>Crea tu cuenta</h2><input id="rNom" placeholder="Nombre" aria-label="Nombre" autocomplete="name"><input id="rEm" type="email" placeholder="Correo electrónico" aria-label="Correo electrónico" autocomplete="email"><input id="rPw" type="password" placeholder="Contraseña (mín. 6)" aria-label="Contraseña" autocomplete="new-password"><input id="rPw2" type="password" placeholder="Repite la contraseña" aria-label="Repite la contraseña" autocomplete="new-password"><div class="msg" role="status"></div><p class="legal">Al crear tu cuenta aceptas los <button type="button" data-doc="terminos">Términos y condiciones</button>, la <button type="button" data-doc="privacidad">Política de privacidad</button> y el uso de <button type="button" data-doc="cookies">cookies</button>.</p><button class="go" type="submit">Crear cuenta</button><button class="enlace" type="button" data-ir="inicio">Volver</button></form>
+<form id="fReg" novalidate hidden><h2>Crea tu cuenta</h2><input id="rNom" placeholder="Nombre de usuario" aria-label="Nombre de usuario" autocomplete="username" maxlength="30"><input id="rEm" type="email" placeholder="Correo electrónico" aria-label="Correo electrónico" autocomplete="email"><input id="rPw" type="password" placeholder="Contraseña (mín. 6)" aria-label="Contraseña" autocomplete="new-password"><input id="rPw2" type="password" placeholder="Repite la contraseña" aria-label="Repite la contraseña" autocomplete="new-password"><div class="msg" role="status"></div><p class="legal">Al crear tu cuenta aceptas los <button type="button" data-doc="terminos">Términos y condiciones</button>, la <button type="button" data-doc="privacidad">Política de privacidad</button> y el uso de <button type="button" data-doc="cookies">cookies</button>.</p><button class="go" type="submit">Crear cuenta</button><button class="enlace" type="button" data-ir="inicio">Volver</button></form>
 <form id="fIn" novalidate hidden><h2>Iniciar sesión</h2><input id="iEm" type="email" placeholder="Correo electrónico" aria-label="Correo electrónico" autocomplete="email"><input id="iPw" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="current-password"><div class="msg" role="status"></div><button class="go" type="submit">Entrar</button><button class="enlace" type="button" data-ir="fReg">¿No tienes cuenta? Regístrate</button><button class="enlace" type="button" data-ir="inicio">Volver</button></form>
 </main>
 <dialog id="doc"><h2></h2><p></p><form method="dialog" style="padding:0"><button class="go">Cerrar</button></form></dialog>
@@ -103,12 +103,15 @@ const $=id=>document.getElementById(id);
 let db=null;
 try{
   db=supabase.createClient(window.CUBE_SUPABASE_URL,window.CUBE_SUPABASE_ANON_KEY);
-  db.auth.getSession().then(r=>{if(DESTINO&&r.data.session)location.replace(DESTINO)});
+  db.auth.getSession().then(r=>{if(DESTINO&&r.data.session)location.replace(DESTINO)}).catch(()=>{});
+  db.auth.onAuthStateChange((ev,ses)=>{if(DESTINO&&ses&&ev==='SIGNED_IN')location.replace(DESTINO)});
 }catch(e){console.warn('Falta configurar Supabase (bardo-config.js).')}
 function traducir(m=''){
   if(/invalid login/i.test(m))return 'Correo o contraseña incorrectos.';
   if(/already registered|already been/i.test(m))return 'Ese correo ya tiene una cuenta.';
-  if(/confirm/i.test(m)&&!/sending/i.test(m))return 'Confirma tu correo antes de entrar.';
+  if(/sending/i.test(m))return 'No se pudo enviar el correo de verificación. Inténtalo más tarde.';
+  if(/confirm/i.test(m))return 'Confirma tu correo antes de entrar.';
+  if(/password should|at least/i.test(m))return 'La contraseña debe tener al menos 6 caracteres.';
   if(/rate|too many/i.test(m))return 'Demasiados intentos. Espera un momento.';
   return 'No se pudo completar: '+m;
 }
@@ -118,7 +121,7 @@ for(const registro of [true,false]){
   f.onsubmit=async e=>{
     e.preventDefault();
     const nombre=$('rNom').value.trim(),email=$(registro?'rEm':'iEm').value.trim(),password=$(registro?'rPw':'iPw').value;
-    if(registro&&!nombre)return say('Escribe tu nombre.');
+    if(registro&&!nombre)return say('Escribe tu nombre de usuario.');
     if(!/^\S+@\S+\.\S+$/.test(email))return say('Escribe un correo válido.');
     if(!password)return say('Escribe tu contraseña.');
     if(registro&&password.length<6)return say('La contraseña debe tener al menos 6 caracteres.');
@@ -126,12 +129,22 @@ for(const registro of [true,false]){
     if(!db)return say('Falta configurar Supabase.');
     go.disabled=true;say('');
     try{
-      const {data,error}=registro
-        ?await db.auth.signUp({email,password,options:{emailRedirectTo:new URL('cuentas.html',location.href).href,data:{username:nombre,nombre,name:nombre,full_name:nombre}}})
-        :await db.auth.signInWithPassword({email,password});
-      if(error)throw error;
-      if(data.session&&DESTINO)location.replace(DESTINO);
-      else say(data.session?'¡Listo! Ya iniciaste sesión.':'Revisa tu correo para verificar tu cuenta.',true);
+      let ses=null;
+      if(registro){
+        const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:new URL('cuentas.html',location.href).href,data:{username:nombre,nombre,name:nombre,full_name:nombre}}});
+        if(error)throw error;
+        // con "Confirm email" activo Supabase no da error si el correo ya existe: devuelve un usuario sin identidades
+        if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)throw new Error('already registered');
+        ses=data.session;
+        // sin sesión: se intenta entrar directo (funciona si la confirmación por correo está desactivada)
+        if(!ses){const r=await db.auth.signInWithPassword({email,password});ses=r.data&&r.data.session}
+      }else{
+        const {data,error}=await db.auth.signInWithPassword({email,password});
+        if(error)throw error;
+        ses=data.session;
+      }
+      if(ses&&DESTINO)location.replace(DESTINO);
+      else say(registro?'Revisa tu correo para verificar tu cuenta.':'No se pudo iniciar sesión.',registro);
     }catch(x){console.error(x);say(traducir(x.message))}
     go.disabled=false;
   };
