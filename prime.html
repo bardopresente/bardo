@@ -802,19 +802,8 @@ I.tuerca='M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0
 I.salir='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9';
 function abrirMenu(){
  const c=ph(),m=$('menuCuenta');
-#menuCuenta{position:fixed;z-index:11;top:calc(env(safe-area-inset-top,0px) + 48px);right:14px;width:min(235px,calc(100vw - 28px));padding:4px 0;border-radius:16px;background:linear-gradient(150deg,#6a312fcc,#2c2022d9 52%,#3b2a28d9);-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);border:1px solid #ffffff2e;box-shadow:0 14px 36px #000a;transform-origin:top right;font-family:var(--sf);animation:menuIn .22s var(--suave)}
-#menuCuenta[hidden]{display:none}
-@keyframes menuIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
-#menuCuenta .mi{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 14px;text-align:left;color:#f4f1f1;font-size:14px;font-weight:400}
-#menuCuenta .mi svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#menuCuenta .mx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#menuCuenta small{color:#ffffff99;font-size:11px}
-#menuCuenta .mv{flex:none;width:28px;height:28px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(#57536a,#30264c);font:600 11px var(--sf)}
-#menuCuenta .mv img{width:100%;height:100%;object-fit:cover}
-#menuCuenta .mok{flex:none;width:22px;height:22px;border-radius:50%;background:#30d158;display:grid;place-items:center}
-#menuCuenta .mok svg{width:13px;height:13px;stroke:#fff;stroke-width:3}
-#menuCuenta hr{border:0;height:1px;background:#ffffff2e;margin:3px 0}
-#menuCuenta .mi.rojo{color:#ff6b62}
+ m.innerHTML=`<button class="mi" role="menuitem" data-h="cuenta"><span class="mv">${c.foto?`<img src="${esc(c.foto)}" alt="">`:esc(inic())}</span><span class="mx">${esc(miNombre())}</span><span class="mok">${sv(I.ok)}</span></button><hr><button class="mi" role="menuitem" data-h="susc">${sv(I.tarjeta)}<span class="mx">Suscripciones</span><small>Próximamente</small></button><button class="mi" role="menuitem" data-h="config">${sv(I.tuerca)}<span class="mx">Configuración de la cuenta</span></button><button class="mi rojo" role="menuitem" data-h="salir">${sv(I.salir)}<span class="mx">Cerrar sesión</span></button>`;
+ m.hidden=false;
 }
 const cerrarMenu=()=>{$('menuCuenta').hidden=true};
 function ir(v){
