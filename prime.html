@@ -365,19 +365,22 @@ body:has(#inicio:not([hidden])){background:#000}
 body.listo #secciones>section:nth-child(n+6){animation-delay:.8s}
 
 /* ===== menú de cuenta: cristal oscuro ===== */
-#menuCuenta{position:fixed;z-index:11;top:calc(env(safe-area-inset-top,0px) + 54px);right:14px;width:min(260px,calc(100vw - 28px));padding:6px 0;border-radius:22px;background:linear-gradient(150deg,#6a312fcc,#2c2022d9 52%,#3b2a28d9);-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);border:1px solid #ffffff2e;box-shadow:0 18px 50px #000a;transform-origin:top right;font-family:var(--sf);animation:menuIn .22s var(--suave)}
-#menuCuenta[hidden]{display:none}
+#menuCuenta,#menuCub{position:fixed;z-index:11;top:calc(env(safe-area-inset-top,0px) + 54px);right:14px;width:min(214px,calc(100vw - 28px));padding:3px 0;border-radius:18px;background:linear-gradient(150deg,#6a312fcc,#2c2022d9 52%,#3b2a28d9);-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);border:1px solid #ffffff2e;box-shadow:0 18px 50px #000a;transform-origin:top right;font-family:var(--sf);animation:menuIn .22s var(--suave)}
+#menuCuenta[hidden],#menuCub[hidden]{display:none}
 @keyframes menuIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
-#menuCuenta .mi{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:0 18px;text-align:left;color:#f4f1f1;font-size:17px;font-weight:400}
-#menuCuenta .mi svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#menuCuenta .mx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#menuCuenta small{color:#ffffff99;font-size:12px}
-#menuCuenta .mv{flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(#57536a,#30264c);font:600 14px var(--sf)}
-#menuCuenta .mv img{width:100%;height:100%;object-fit:cover}
-#menuCuenta .mok{flex:none;width:30px;height:30px;border-radius:50%;background:#30d158;display:grid;place-items:center}
-#menuCuenta .mok svg{width:16px;height:16px;stroke:#fff;stroke-width:3}
-#menuCuenta hr{border:0;height:1px;background:#ffffff2e;margin:4px 0}
-#menuCuenta .mi.rojo{color:#ff6b62}
+#menuCuenta .mi,#menuCub .mi{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 13px;text-align:left;color:#f4f1f1;font-size:13.5px;font-weight:400}
+#menuCuenta .mi svg,#menuCub .mi svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#menuCuenta .mx,#menuCub .mx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#menuCuenta small,#menuCub small{color:#ffffff99;font-size:10.5px}
+#menuCuenta .mv,#menuCub .mv{flex:none;width:28px;height:28px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(#57536a,#30264c);font:600 12px var(--sf)}
+#menuCuenta .mv img,#menuCub .mv img{width:100%;height:100%;object-fit:cover}
+#menuCuenta .mok,#menuCub .mok{flex:none;width:22px;height:22px;border-radius:50%;background:#30d158;display:grid;place-items:center}
+#menuCuenta .mok svg,#menuCub .mok svg{width:12px;height:12px;stroke:#fff;stroke-width:3}
+#menuCuenta hr,#menuCub hr{border:0;height:1px;background:#ffffff2e;margin:4px 0}
+#menuCuenta .mi.rojo,#menuCub .mi.rojo{color:#ff6b62}
+#menuCub{width:min(212px,calc(100vw - 28px));right:auto;transform-origin:top left}
+#menuCub .mi+.mi{border-top:1px solid #ffffff1f}
+#menuCub .mi svg{opacity:.9}
 /* páginas de cuenta y configuración */
 .pagina{position:relative}
 .atras{position:absolute;top:calc(env(safe-area-inset-top,0px) + var(--u)*9.9 - 6px);left:calc(var(--u)*4.3);width:36px;height:36px;border-radius:50%;background:#1c1c1e;display:grid;place-items:center}
@@ -417,7 +420,7 @@ body.listo #secciones>section:nth-child(n+6){animation-delay:.8s}
  <button data-v="cosas"><span class="ni"><svg viewBox="0 0 24 24"><path d="M6 4.5Q6 3 7.5 3h9Q18 3 18 4.5V21l-6-4.5L6 21Z"/></svg></span><span class="et">Mis cosas</span></button>
  <button data-v="buscar"><span class="ni"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M20 20l-4-4"/></svg></span><span class="et">Buscador</span></button>
  </nav>
-<div id="menuCuenta" role="menu" aria-label="Cuenta" hidden></div>
+<div id="menuCuenta" role="menu" aria-label="Cuenta" hidden></div><div id="menuCub" role="menu" aria-label="Opciones de la portada" hidden></div>
 <div id="detalle" role="dialog" aria-modal="true" hidden></div>
 <div id="vel" hidden></div><section id="hoja" role="dialog" aria-modal="true"></section>
 <section id="adm" aria-label="Administrador" hidden><button id="admCerrar">Volver</button><div id="admBody"></div></section>
@@ -481,7 +484,7 @@ Promise.race([todo,limite(6000)]).then(()=>setTimeout(()=>{
 const cargarJS=src=>new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=s.onerror=r;document.head.append(s);setTimeout(r,5000)});
 await cargarJS('prime-config.js');
 if(window.CUBE_SUPABASE_URL)await cargarJS('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js');
-const ADMIN_EMAIL='primeadictos@gmail.com';
+const ADMIN_EMAIL='primecoreoficial@gmail.com';
 let db=null;try{db=supabase.createClient(window.CUBE_SUPABASE_URL,window.CUBE_SUPABASE_ANON_KEY)}catch(e){}
 const fuera=()=>location.replace('cuentas.html');
 // el logo de Prime se reutiliza como marca en cada portada (arriba a la derecha)
@@ -525,7 +528,7 @@ async function cargarPerfil(){
 const visibles=()=>{const oc=((perfil&&perfil.cfg&&perfil.cfg.ocultas)||[]).map(String);return NOT.filter(n=>!oc.includes(n.id))};
 const img=n=>n.img?`<img src="${esc(n.img)}" alt="" loading="lazy">`:'';
 const sv=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-const I={mas:'M12 5v14M5 12h14',izq:'m15 18-6-6 6-6',der:'m9 18 6-6-6-6',ok:'M20 6 9 17l-5-5',lista:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',chat:'M7.9 20A9 9 0 1 0 4 16.1L2 22Z',
+const I={mas:'M12 5v14M5 12h14',menos:'M5 12h14',nop:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM5.6 18.4 18.4 5.6',comp:'M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13',izq:'m15 18-6-6 6-6',der:'m9 18 6-6-6-6',ok:'M20 6 9 17l-5-5',lista:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',chat:'M7.9 20A9 9 0 1 0 4 16.1L2 22Z',
  up:'M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z',
  down:'M17 14V2M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z',
  ojo:'M9.88 9.88a3 3 0 1 0 4.24 4.24M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20'};
@@ -624,10 +627,23 @@ function buscar(){
 }
 // ---- panel inferior (hoja) ----
 const sh=(h,c='')=>{$('hc').innerHTML=h;$('hoja').className=c+' on';$('hoja').inert=false;$('vel').hidden=false};
-const cerrarH=()=>{$('hoja').classList.remove('on');$('hoja').inert=true;$('vel').hidden=true};
+const cerrarH=()=>{$('hoja').classList.remove('on');$('hoja').inert=true;$('vel').hidden=true;cerrarCub()};
 const idDe=m=>{const c=m.closest('[data-nid]');if(c)return c.dataset.nid;const s=m.closest('.slide');return s?porTitulo(s):null};
 function porTitulo(v){const k=x=>norm(x).replace(/[^a-z0-9]+/g,''),t=k(v.dataset.t),n=NOT.find(x=>k(x.t)===t)||NOT.find(x=>k(x.t)&&t&&(k(x.t).includes(t)||t.includes(k(x.t))));return n?n.id:null}
-const opc=id=>{const on=enLista(id);sh(`<button class="op" data-h="lst" data-id="${esc(id)}">${sv(on?I.ok:I.mas)}${on?'Quitar de mi lista':'Agregar a mi lista'}</button><button class="op" data-h="ocu" data-id="${esc(id)}">${sv(I.ojo)}No recomendarme</button>`)};
+let cubBtn=null;
+function cerrarCub(){const m=$('menuCub');if(m)m.hidden=true;cubBtn=null}
+const opc=(id,btn)=>{const on=enLista(id),m=$('menuCub'),e=esc(id);
+ m.innerHTML=`<button class="mi" role="menuitem" data-h="lst" data-id="${e}"><span class="mx">${on?'Quitar de la lista':'Agregar a lista'}</span>${sv(on?I.menos:I.mas)}</button><button class="mi" role="menuitem" data-h="ocu" data-id="${e}"><span class="mx">No recomendarme</span>${sv(I.nop)}</button><button class="mi" role="menuitem" data-h="cmp" data-id="${e}"><span class="mx">Compartir</span>${sv(I.comp)}</button>`;
+ m.hidden=false;cubBtn=btn;
+ const r=btn.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight,vw=innerWidth,vh=innerHeight;
+ let l=r.left-6;if(l+w>vw-10)l=r.right-w+6;l=Math.max(10,Math.min(l,vw-w-10));
+ let t=r.bottom+4;if(t+h>vh-10)t=r.top-h-4;t=Math.max(10,t);
+ m.style.left=l+'px';m.style.top=t+'px'};
+async function compartirRelato(id){const n=NOT.find(x=>String(x.id)===String(id));if(!n)return;
+ const url=location.href.split('#')[0],d={title:n.t,text:n.t,url};
+ try{if(navigator.share){await navigator.share(d);return}}catch(x){if(x&&x.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url);avisar('Enlace copiado.')}catch(x){avisar('No se pudo compartir.')}}
+document.addEventListener('scroll',()=>cerrarCub(),true);
 // Invitados: pueden ver las portadas, pero no abrir relatos ni usar funciones
 function pedirLogin(){sh(`<h3>Inicia sesión para continuar</h3><p class="vacio" style="margin:8px 0 18px">Puedes explorar las portadas libremente. Para leer relatos, guardarlos o comentar necesitas una cuenta.</p><button class="b si" data-h="login">Iniciar sesión</button>`)}
 // ---- comentarios ----
@@ -717,6 +733,7 @@ function acc(h){
   case'com':return com(id||abierto);
   case'lst':alternarLista(id);return cerrarH();
   case'qui':return alternarLista(id);
+  case'cmp':cerrarH();return compartirRelato(id);
   case'cuenta':cerrarMenu();return ir('ajustes');
   case'config':cerrarMenu();return ir('config');
   case'susc':cerrarMenu();return avisar('Suscripciones: próximamente.');
@@ -785,10 +802,11 @@ addEventListener('keydown',e=>{
 });
 document.addEventListener('click',e=>{
  if(!$('menuCuenta').hidden&&!e.target.closest('#menuCuenta,#pyo'))cerrarMenu();
+ if(!$('menuCub').hidden&&!e.target.closest('#menuCub')){const igual=e.target.closest('[data-m]')===cubBtn;cerrarCub();if(igual)return}
  if(GUEST&&e.target.closest('[data-m],[data-nid],.pver,.padd')){pedirLogin();return}
  const h=e.target.closest('[data-h]');if(h){acc(h);return}
  const vm=e.target.closest('.vm');if(vm){expX=!expX;ajustarD();return}
- const m=e.target.closest('[data-m]');if(m){const id=idDe(m);id?opc(id):avisar('Este relato todavía no está disponible.');return}
+ const m=e.target.closest('[data-m]');if(m){const id=idDe(m);id?opc(id,m):avisar('Este relato todavía no está disponible.');return}
  const c=e.target.closest('[data-nid]');if(c){if(c.closest('#hoja'))cerrarH();abrir(c.dataset.nid);return}
  const q=e.target.closest('.pver,.padd');if(q){const id=porTitulo(q.closest('.ps'));if(!id)avisar('Este relato todavía no está disponible.');else q.matches('.pver')?abrir(id):alternarLista(id);return}
 });
@@ -802,7 +820,7 @@ I.tuerca='M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0
 I.salir='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9';
 function abrirMenu(){
  const c=ph(),m=$('menuCuenta');
- m.innerHTML=`<button class="mi" role="menuitem" data-h="cuenta"><span class="mv">${c.foto?`<img src="${esc(c.foto)}" alt="">`:esc(inic())}</span><span class="mx">${esc(miNombre())}</span><span class="mok">${sv(I.ok)}</span></button><hr><button class="mi" role="menuitem" data-h="susc">${sv(I.tarjeta)}<span class="mx">Suscripciones</span><small>Próximamente</small></button><button class="mi" role="menuitem" data-h="config">${sv(I.tuerca)}<span class="mx">Configuración de la cuenta</span></button><button class="mi rojo" role="menuitem" data-h="salir">${sv(I.salir)}<span class="mx">Cerrar sesión</span></button>`;
+ m.innerHTML=`<button class="mi" role="menuitem" data-h="cuenta"><span class="mv">${c.foto?`<img src="${esc(c.foto)}" alt="">`:esc(inic())}</span><span class="mx">${esc(miNombre())}</span><span class="mok">${sv(I.ok)}</span></button><button class="mi" role="menuitem" data-h="susc">${sv(I.tarjeta)}<span class="mx">Suscripciones</span></button><hr><button class="mi" role="menuitem" data-h="config">${sv(I.tuerca)}<span class="mx">Configuración de la cuenta</span></button><button class="mi rojo" role="menuitem" data-h="salir">${sv(I.salir)}<span class="mx">Cerrar sesión</span></button>`;
  m.hidden=false;
 }
 const cerrarMenu=()=>{$('menuCuenta').hidden=true};
@@ -1020,35 +1038,5 @@ try{
 }catch(e){avisar('No se pudieron cargar los datos.')}
 })();
 </script>
- <!-- TODO LO DE ARRIBA: loader, header, main, barra, detalle, etc... -->
-<div id="menuCuenta" hidden>
-
-  <div class="mi">
-    <div class="mv">MI</div>
-    <div class="mx">
-      <b>primecoreoficial@gmail.com</b>
-      <small>Cuenta</small>
-    </div>
-  </div>
-
-  <div class="mi">
-    <svg viewBox="0 0 24 24"><path d="M19 5v14H5V5h14zm0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
-    <div class="mx"><b>Suscripciones</b></div>
-  </div>
-
-  <hr>
-
-  <div class="mi">
-    <svg viewBox="0 0 24 24"><path d="M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z"/></svg>
-    <div class="mx"><b>Configuración</b></div>
-  </div>
-
-  <div class="mi rojo">
-    <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.59L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
-    <div class="mx"><b>Cerrar sesión</b></div>
-  </div>
-
-</div>
-
 </body>
 </html>
