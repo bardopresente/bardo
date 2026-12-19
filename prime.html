@@ -427,15 +427,6 @@ body.listo #secciones>section:nth-child(n+6){animation-delay:.8s}
 <div id="aviso" role="status"></div>
 <script>
 const $=id=>document.getElementById(id);
-// Portadas de ejemplo: 8 cuadros vacíos por sección, se pintan al instante (pon false para ver las portadas reales)
-const EJEMPLOS=true;
-if(EJEMPLOS){
- const cuadro='<div class="card ej" aria-hidden="true"><span class="pts"><i></i><i></i><i></i></span></div>',cuadroTop='<div class="card ej" aria-hidden="true"></div>';
- $('secciones').innerHTML=['Selecciones para ti','Inhala y exhala','Premisas únicas','Para curar la rabia','Top más vistas','Mi lista','Cambia de mood','¿Poco tiempo?'].map(t=>{
-  const top=t==='Top más vistas',lista=t==='Mi lista';
-  const h=lista?`<h2><span>${t}</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></h2><p class="sub">Relatos que guardaste.</p>`:`<h2><span>${t}</span>${top?'<span class="new">Top 8</span>':''}</h2>`;
-  return `<section>${h}<div class="fila" aria-label="${t}">${Array.from({length:8},(_,j)=>top?`<div class="puesto"><span>${j+1}</span>${cuadroTop}</div>`:cuadro).join('')}</div></section>`}).join('');
-}
 let esperar;
 (()=>{
 const t=$('hero'),p=$('puntos'),S=[...t.children],N=S.length;
@@ -605,8 +596,7 @@ const card=(n,top)=>!n?`<div class="card ej" aria-hidden="true">${top?'':'<span 
 function pintarPadd(){document.querySelectorAll('.padd').forEach(b=>{const id=porTitulo(b.closest('.ps')),on=!!(id&&enLista(id));b.innerHTML=sv(on?I.ok:I.mas);b.setAttribute('aria-pressed',on)})}
 function pintarSecciones(){
  pintarNov();pintarPadd();
- if(EJEMPLOS)return;
- const ej=false,X=Array(8).fill(null),F=f=>ej?X:f();
+ const F=f=>f();
  const S=[['Selecciones para ti',F(()=>selecciones())],['Inhala y exhala',F(()=>inhala())],['Premisas únicas',F(()=>deAdmin('unicas'))],['Para curar la rabia',F(()=>deAdmin('rabia'))],['Top más vistas',F(()=>topVistas()),'top'],['Mi lista',F(()=>miListaItems()),'lista'],['Cambia de mood',F(()=>mood())],['¿Poco tiempo?',F(()=>poco())]].filter(x=>x[1].length);
  $('secciones').innerHTML=S.length?S.map(([t,l,k])=>{
   const h=k==='lista'?`<h2 role="button" tabindex="0" data-h="vlista"><span>${t}</span>${sv(I.der)}</h2><p class="sub">Relatos que guardaste.</p>`:`<h2><span>${t}</span>${k==='top'?'<span class="new">Top 8</span>':''}</h2>`;
@@ -965,14 +955,15 @@ async function publicar(e){
  try{
   let path=ed?ed.path:null;
   if(file){const blob=await rec(file);path=Date.now()+'-'+Math.random().toString(36).slice(2)+'.jpg';
-   const up=await db.storage.from('noticias').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error}
-  const pub=f?new Date(f):ed&&ed.f<=new Date()?ed.f:new Date();
+   const up=await db.storage.from('noticias').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw new Error('Imagen (storage): '+up.error.message)}
+  const pub=f?new Date(f):ed&&ed.f<=new Date()?ed.f:new Date(Date.now()-60000);
   const row={titular:t,texto:x,imagen_path:path,publicar_en:pub.toISOString(),secciones};
   if(!ed)row.descripcion='';
   if(EXT)row.categoria=$('aC').value||null;
   if(PGOK)row.pg=$('aPg').value
-  const r=ed?await db.from('noticias').update(row).eq('id',ed.id):await db.from('noticias').insert({...row,autor:UID}).select('id');
-  if(r.error)throw r.error;
+  let r=ed?await db.from('noticias').update(row).eq('id',ed.id):await db.from('noticias').insert({...row,autor:UID});
+  if(r.error)throw new Error('Tabla noticias: '+r.error.message);
+  if(!ed){const q=await db.from('noticias').select('id').eq('imagen_path',path).order('publicar_en',{ascending:false}).limit(1);r={data:q.data}}
   let av=f?'Relato programado.':'Relato guardado.';
   const rid=ed?ed.id:(r.data&&r.data[0]&&r.data[0].id);
   if(rid&&(!ed||!ed.audio||ed.t!==t||txtOrig!==x)){
