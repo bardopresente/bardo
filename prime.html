@@ -68,7 +68,7 @@ h2 .new{flex:none;background:#fff;color:#000;border-radius:99px;font:600 10px/1 
 .card img{width:100%;height:100%;object-fit:cover;display:block}
 .puesto{display:flex;align-items:center;flex:none;scroll-snap-align:start}
 .puesto span{font:700 calc(var(--u)*14)/1 Inter,sans-serif;letter-spacing:-.08em;padding-right:.08em;margin-right:.02em;transform:skewX(-12deg);transform-origin:bottom;background:linear-gradient(100deg,#fff 35%,#6d6d76);-webkit-background-clip:text;background-clip:text;color:transparent}
-.puesto .card{flex:0 0 calc(var(--u)*48);position:relative;scroll-snap-align:none;box-shadow:-6px 0 18px #0009}
+.puesto .card{flex:0 0 calc(var(--u)*48);position:relative;scroll-snap-align:none;box-shadow:0 0 0 1.5px #ffffff26,-6px 0 18px #0009}
 
 /* barra inferior (pastilla roja en la pestaña activa) */
 #barra{position:fixed;z-index:5;bottom:0;left:0;right:0;max-width:682px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:4px;background:#111113;border-top:1px solid #1f1f23;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
@@ -354,9 +354,12 @@ body:has(#inicio:not([hidden])){background:#000}
 #secciones .sub{margin:-8px 20px 12px;color:#8e8e93;font:400 clamp(12px,calc(var(--u)*3.4),14px)/1.35 var(--sf)}
 #secciones .fila{gap:12px}
 /* portadas: mismo marcado que las verticales de Apple TV (borde fino, esquinas redondeadas, logo arriba a la derecha) */
-.card,.rc{border-radius:12px}
-.card::before,.rc::before{box-shadow:inset 0 0 0 1.5px #ffffff3a}
+.card,.rc{border-radius:6px}
+.card::before,.rc::before{box-shadow:none}
+.card{box-shadow:0 0 0 1.5px #ffffff26}
+.fila{padding-top:3px;padding-bottom:3px;margin:-3px 0}
 .card.ej{pointer-events:none}
+.pd[hidden]{display:none!important}
 .puesto .card::after{display:none}
 .mk{position:absolute;z-index:3;top:8px;right:9px;width:clamp(28px,calc(var(--u)*7.6),38px);aspect-ratio:600/259;background:var(--logo) center/contain no-repeat;filter:drop-shadow(0 1px 3px #000b);opacity:.92;pointer-events:none}
 .card .pts{top:4px;bottom:auto;right:4px}
@@ -365,7 +368,7 @@ body:has(#inicio:not([hidden])){background:#000}
 body.listo #secciones>section:nth-child(n+6){animation-delay:.8s}
 
 /* ===== menú de cuenta: cristal oscuro ===== */
-#menuCuenta,#menuCub{position:fixed;z-index:11;top:calc(env(safe-area-inset-top,0px) + 54px);right:14px;width:min(214px,calc(100vw - 28px));padding:3px 0;border-radius:18px;background:linear-gradient(150deg,#6a312fcc,#2c2022d9 52%,#3b2a28d9);-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);border:1px solid #ffffff2e;box-shadow:0 18px 50px #000a;transform-origin:top right;font-family:var(--sf);animation:menuIn .22s var(--suave)}
+#menuCuenta,#menuCub{position:fixed;z-index:11;top:calc(env(safe-area-inset-top,0px) + 54px);right:14px;width:min(214px,calc(100vw - 28px));padding:3px 0;border-radius:18px;background:linear-gradient(150deg,#552726,#251b1d 52%,#322422);-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);border:1px solid #ffffff2e;box-shadow:0 18px 50px #000a;transform-origin:top right;font-family:var(--sf);animation:menuIn .22s var(--suave)}
 #menuCuenta[hidden],#menuCub[hidden]{display:none}
 @keyframes menuIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 #menuCuenta .mi,#menuCub .mi{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 13px;text-align:left;color:#f4f1f1;font-size:13.5px;font-weight:400}
@@ -410,8 +413,6 @@ body.listo #secciones>section:nth-child(n+6){animation-delay:.8s}
 <div class="vista pagina cta" id="ajustes" hidden><button class="atras" data-h="atras" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h1>Cuenta</h1><div class="pfh"><button id="pfFoto" data-h="foto" aria-label="Cambiar foto de perfil"><span class="pfa" id="pfAv"></span><span class="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button><b id="pfNom"></b></div><input type="file" id="pfIn" accept="image/*" hidden><div class="grupo"><button class="fr" data-h="foto"><span>Cambiar foto</span><em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></em></button><button class="fr" data-h="nom"><span>Nombre de usuario<small id="vNom"></small></span><em>Editar</em></button></div><p class="nota">El nombre de usuario se puede cambiar una vez cada 14 días.</p><div id="admWrap" hidden><h3 class="gt">Administrador</h3><div class="grupo"><div id="liAdm" hidden><button class="fr" id="admNuevo"><span>Nuevo relato</span><em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></em></button></div><div id="liAdm2" hidden><button class="fr" id="admVer"><span>Administrar relatos</span><em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></em></button></div></div></div></div>
  <div class="vista pagina cta" id="config" hidden><button class="atras" data-h="atras" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h1>Configuración</h1><div class="grupo"><button class="fr" data-h="mail"><span>Correo electrónico<small id="vMail"></small></span><em>Cambiar</em></button><button class="fr" data-h="pass"><span>Contraseña<small>••••••••</small></span><em>Cambiar</em></button><button class="fr" data-h="pin"><span>PIN<small id="vPin"></small></span><em id="vPinE">Agregar</em></button></div><p class="nota">El correo se puede cambiar una vez cada 30 días y la contraseña una vez cada 14 días. El PIN es de cuatro dígitos.</p></div>
 <div class="vista pagina" id="festivales" hidden><h1>Festivales</h1><p>Todavía no hay festivales.</p></div>
- <div class="vista pagina" id="cosas" hidden><h1>Mis cosas</h1><div class="tabs" id="cTabs"><button data-c="listas" aria-current="true">Mi lista</button><button data-c="gustaron" aria-current="false">Te gustaron</button></div><div id="pListas"><div id="listas" style="margin-top:calc(var(--u)*9)"></div></div><div id="pGus" hidden><div id="gus" style="margin-top:calc(var(--u)*9)"></div></div></div>
- <div class="vista pagina" id="buscar" hidden><h1>Búsqueda</h1><label class="sb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Misterio, terror, casos inusuales..." aria-label="Buscar relatos" autocomplete="off"></label><div class="tabs" id="bTabs"></div><div id="res" class="nuevo"></div></div>
  <div class="vista pagina" id="carrito" hidden><h1>Carrito</h1><p>Tu carrito está vacío.</p></div>
  <div class="vista pagina" id="novedades" hidden><h1>Novedades</h1><div id="nov"></div></div>
 </main>
@@ -451,6 +452,7 @@ document.querySelectorAll('.padd').forEach(b=>b.innerHTML='<svg viewBox="0 0 24 
 // Barra inferior: muestra la página del icono elegido
 const botones=[...$('barra').children];
 botones.forEach(b=>b.onclick=()=>{
+ if(!document.getElementById(b.dataset.v))return;
  botones.forEach(x=>x.removeAttribute('aria-current'));
  b.setAttribute('aria-current','page');
  document.querySelectorAll('.vista').forEach(v=>v.hidden=v.id!==b.dataset.v);
@@ -594,27 +596,26 @@ const mood=()=>visibles().filter(n=>/^absurd/.test(norm(n.cat))).sort((a,b)=>b.f
 const poco=()=>visibles().filter(n=>n.w!=null&&n.w>0&&n.w<=400).sort((a,b)=>b.f-a.f).slice(0,8);
 const card=(n,top)=>!n?`<div class="card ej" aria-hidden="true">${top?'':'<span class="pts"><i></i><i></i><i></i></span>'}</div>`:`<div class="card" role="button" tabindex="0" data-nid="${esc(n.id)}" aria-label="${esc(n.t)}">${img(n)}${top?'':PT('')}</div>`;
 function pintarPadd(){document.querySelectorAll('.padd').forEach(b=>{const id=porTitulo(b.closest('.ps')),on=!!(id&&enLista(id));b.innerHTML=sv(on?I.ok:I.mas);b.setAttribute('aria-pressed',on)})}
+const pgTxt=k=>{const m=/^PG-(\d+)$/.exec(k||'');return m?(+m[1]?m[1]+'+':'Todo público'):''};
+function pintarHero(){
+ document.querySelectorAll('#hero .ps').forEach(sl=>{
+  const d=sl.querySelector('.pd');if(!d)return;
+  const id=porTitulo(sl),n=id&&NOT.find(x=>x.id===id);
+  [...d.childNodes].filter(x=>x.nodeType===3).forEach(x=>x.remove());
+  if(!n){d.hidden=true;return}
+  d.append([n.cat,n.f.getFullYear(),pgTxt(n.pg)].filter(Boolean).join(' · '));d.hidden=false;
+ });
+}
 function pintarSecciones(){
- pintarNov();pintarPadd();
+ pintarNov();pintarPadd();pintarHero();
  const F=f=>f();
  const S=[['Selecciones para ti',F(()=>selecciones())],['Inhala y exhala',F(()=>inhala())],['Premisas únicas',F(()=>deAdmin('unicas'))],['Para curar la rabia',F(()=>deAdmin('rabia'))],['Top más vistas',F(()=>topVistas()),'top'],['Mi lista',F(()=>miListaItems()),'lista'],['Cambia de mood',F(()=>mood())],['¿Poco tiempo?',F(()=>poco())]].filter(x=>x[1].length);
  $('secciones').innerHTML=S.length?S.map(([t,l,k])=>{
   const h=k==='lista'?`<h2 role="button" tabindex="0" data-h="vlista"><span>${t}</span>${sv(I.der)}</h2><p class="sub">Relatos que guardaste.</p>`:`<h2><span>${t}</span>${k==='top'?'<span class="new">Top 8</span>':''}</h2>`;
   return `<section>${h}<div class="fila" tabindex="0" aria-label="${esc(t)}">${l.map((n,j)=>k==='top'?`<div class="puesto"><span>${j+1}</span>${card(n,1)}</div>`:card(n)).join('')}</div></section>`}).join(''):'<p class="vacio">Todavía no hay relatos.</p>';
 }
-function pintarCosas(){
- const ns=miLista().slice().reverse().map(i=>NOT.find(x=>x.id===i)).filter(Boolean);
- $('listas').innerHTML=ns.length?ns.map(n=>fila(n,`<button class="q" data-h="qui" data-id="${esc(n.id)}">Quitar</button>`)).join(''):'<p class="vacio">Tu lista está vacía. Agrega relatos desde los tres puntitos de una portada.</p>';
- const g=NOT.filter(n=>mis.get(n.id)==='like');
- $('gus').innerHTML=g.length?g.map(n=>fila(n)).join(''):'<p class="vacio">Aquí aparecerán las premisas que te gusten.</p>';
-}
-function buscar(){
- const tk=norm($('q').value).split(/\s+/).filter(Boolean),v=visibles();
- let l=pestB==='todo'?(tk.length?v:[]):pestB==='az'?v:v.filter(n=>n.cat===pestB);
- if(tk.length)l=l.filter(n=>{const h=norm(n.t+' '+n.d+' '+n.cat);return tk.every(t=>h.includes(t))});
- l=[...l].sort(pestB==='az'?(a,b)=>a.t.localeCompare(b.t,'es',{sensitivity:'base'}):(a,b)=>b.f-a.f);
- $('res').innerHTML=l.length?l.map(n=>fila(n)).join(''):pestB==='todo'&&!tk.length?'':'<p class="vacio">Sin resultados.</p>';
-}
+function pintarCosas(){}
+function buscar(){}
 // ---- panel inferior (hoja) ----
 const sh=(h,c='')=>{$('hc').innerHTML=h;$('hoja').className=c+' on';$('hoja').inert=false;$('vel').hidden=false};
 const cerrarH=()=>{$('hoja').classList.remove('on');$('hoja').inert=true;$('vel').hidden=true;cerrarCub()};
@@ -729,7 +730,7 @@ function acc(h){
   case'susc':cerrarMenu();return avisar('Suscripciones: próximamente.');
   case'atras':return ir('inicio');
   case'salir':return cerrarSesion();
-  case'vlista':return $('barra').querySelector('[data-v=cosas]').click();
+  case'vlista':return;
   case'ocu':if(!perfil)return avisar(NP);
    guardarCfg({ocultas:[...new Set([...(((perfil.cfg||{}).ocultas)||[]).map(String),id])]});
    cerrarH();pintarSecciones();buscar();pintarCosas();return avisar('Listo: no te lo recomendaremos más.');
@@ -777,10 +778,6 @@ $('detalle').innerHTML=`<img id="dImg" alt=""><button id="volver" aria-label="Vo
 <div class="acc"><button id="bLst" data-h="lst">${sv(I.mas)}Agregar a mi lista</button><button id="bLike" data-h="rx" data-t="like" aria-label="Me gusta">${sv(I.up)}</button><button id="bDis" data-h="rx" data-t="dislike" aria-label="No me gusta">${sv(I.down)}</button></div>
 <div class="tabs rt"><button aria-current="true">Recomendamos</button></div></div><div class="rec" id="rec"></div>`;
 $('hoja').innerHTML='<div id="hc"></div>';$('hoja').inert=true;
-$('bTabs').innerHTML=[['todo','Todo'],['az','A – Z'],...CATS.map(c=>[c,c])].map(([k,t],i)=>`<button data-k="${esc(k)}" aria-current="${!i}">${t}</button>`).join('');
-const pestanas=(c,f)=>{c.onclick=e=>{const b=e.target.closest('button');if(!b)return;[...c.children].forEach(x=>x.setAttribute('aria-current',x===b));f(b)}};
-pestanas($('bTabs'),b=>{pestB=b.dataset.k;$('res').classList.add('nuevo');buscar()});
-pestanas($('cTabs'),b=>{$('pListas').hidden=b.dataset.c!=='listas';$('pGus').hidden=b.dataset.c!=='gustaron'});
 addEventListener('popstate',cerrar);
 $('audio').onclick=hablar;
 $('volver').onclick=()=>{let h=false;try{h=history.state&&history.state.d}catch(e){}h?history.back():cerrar()};
@@ -793,15 +790,12 @@ addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
  if(!$('menuCuenta').hidden&&!e.target.closest('#menuCuenta,#pyo'))cerrarMenu();
  if(!$('menuCub').hidden&&!e.target.closest('#menuCub')){const igual=e.target.closest('[data-m]')===cubBtn;cerrarCub();if(igual)return}
- if(GUEST&&e.target.closest('[data-m],[data-nid],.pver,.padd')){pedirLogin();return}
+ if(GUEST&&e.target.closest('[data-m],.padd')){pedirLogin();return}
  const h=e.target.closest('[data-h]');if(h){acc(h);return}
  const vm=e.target.closest('.vm');if(vm){expX=!expX;ajustarD();return}
  const m=e.target.closest('[data-m]');if(m){const id=idDe(m);id?opc(id,m):avisar('Este relato todavía no está disponible.');return}
- const c=e.target.closest('[data-nid]');if(c){if(c.closest('#hoja'))cerrarH();abrir(c.dataset.nid);return}
- const q=e.target.closest('.pver,.padd');if(q){const id=porTitulo(q.closest('.ps'));if(!id)avisar('Este relato todavía no está disponible.');else q.matches('.pver')?abrir(id):alternarLista(id);return}
+  const q=e.target.closest('.padd');if(q){const id=porTitulo(q.closest('.ps'));if(!id)avisar('Este relato todavía no está disponible.');else alternarLista(id);return}
 });
-// Invitados: "Mis cosas" y "Perfil" piden iniciar sesión
-$('barra').addEventListener('click',e=>{const b=e.target.closest('button');if(GUEST&&b&&b.dataset.v==='cosas'){e.stopImmediatePropagation();pedirLogin()}},true);
 
 
 // ---- menú de la cuenta (icono de perfil, arriba a la derecha) ----
@@ -910,8 +904,6 @@ $('bNov').onclick=()=>{
  if(recientes().some(n=>n.f>vistoNov())){novLocal=Date.now();if(perfil)guardarCfg({novVisto:novLocal})}
  pintarNov();
 };
-$('barra').querySelector('[data-v=buscar]').addEventListener('click',()=>$('q').focus());
-$('q').oninput=()=>{$('res').classList.remove('nuevo');buscar()};
 
 // ===== Administrador (la base de datos es quien realmente da el permiso: ver admin.sql) =====
 const SECS=[['unicas','Premisas únicas'],['rabia','Para curar la rabia'],['top10','Top más vistas']];
