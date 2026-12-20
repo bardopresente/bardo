@@ -454,6 +454,7 @@ body.listo #secciones>section:nth-child(n+6){animation-delay:.8s}
 #ventc .vm{flex:none;margin-top:6px;font-size:13px;color:#8e8e93}
 #ventc .vd{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:14px 0 0;font-size:14px;line-height:1.45;color:#d1d1d6}
 #ventc .vd::-webkit-scrollbar{display:none}
+#ventc .vd.vc{color:#8e8e93}
 #ventc .vd button{font:inherit;font-weight:700;color:#fff;padding:0}
 </style>
 </head>
@@ -913,12 +914,18 @@ $('barra').addEventListener('click',e=>{const b=e.target.closest('[data-v=cosas]
   poner(txt.slice(0,lo).trimEnd()+'…','Ver más');
   p.querySelector('button').onclick=()=>recortar(p,txt,true);
  };
+ let ventTok=0;
  const abrirVent=id=>{
   const n=NOT.find(x=>x.id===String(id));if(!n)return;
   const meta=[n.cat,n.f.getFullYear(),pgTxt(n.pg)].filter(Boolean).join(' • ');
-  ventc.innerHTML=`<div class="vi">${img(n)}</div><div class="vb"><h3>${esc(n.t)}</h3><div class="vm">${esc(meta)}</div>${n.d?'<p class="vd"></p>':''}</div>`;
+  const tok=++ventTok;
+  ventc.innerHTML=`<div class="vi">${img(n)}</div><div class="vb"><h3>${esc(n.t)}</h3><div class="vm">${esc(meta)}</div><p class="vd vc">Cargando…</p></div>`;
   vent.hidden=false;ventc.scrollTop=0;
-  const d=ventc.querySelector('.vd');if(d)recortar(d,n.d.trim(),false);
+  const d=ventc.querySelector('.vd');
+  const poner=t=>{if(tok!==ventTok||vent.hidden)return;t=(t||'').trim();if(!t){d.remove();return}d.classList.remove('vc');recortar(d,t,false)};
+  if(n.texto!=null)poner(n.texto);
+  else if(typeof db!=='undefined')db.from('noticias').select('texto').eq('id',n.id).maybeSingle().then(r=>{n.texto=(r.data&&r.data.texto)||'';poner(n.texto)},()=>{if(tok===ventTok)d.remove()});
+  else d.remove();
   requestAnimationFrame(()=>vent.classList.add('on'));
  };
  document.addEventListener('click',e=>{
